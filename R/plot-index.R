@@ -246,6 +246,12 @@ compare_indices <- function(cidx,
     
   # helper function to filter idx and add idx rescaled between -1 and 1.
 process_idx <- function(idx, series_set = NULL) {
+    # Baselines written by older Ginflu versions name the value column `median`
+    # (and Lower/Upper bounds); current versions name it `mean`. Accept both,
+    # otherwise `mean` below resolves to base::mean and min() fails.
+    if (!"mean" %in% names(idx) && "median" %in% names(idx)) {
+      idx <- dplyr::rename(idx, mean = median)
+    }
     idx %>% 
     filter(
       if ("is_stan" %in% names(idx)) is_stan else TRUE,
